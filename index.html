@@ -91,7 +91,7 @@ const intro=document.getElementById('intro'),msg=document.getElementById('msg');
 function openGift(){
   if(started)return;started=true;t0=performance.now();startMusic();
   intro.classList.add('go');document.body.classList.add('on');
-  photos.forEach(p=>p.placed=false);photos.forEach(p=>place(p,true));
+  seq=0;photos.forEach(p=>p.placed=false);photos.forEach((p,i)=>place(p,true,i));
   setTimeout(()=>intro.remove(),1700);
   setTimeout(()=>{msg.textContent=TEXTS[0];msg.style.opacity=1;let i=0;
     setInterval(()=>{msg.style.opacity=0;setTimeout(()=>{i=(i+1)%TEXTS.length;msg.textContent=TEXTS[i];msg.style.opacity=1},950)},5200)},3000);
@@ -105,29 +105,33 @@ const flakes=Array.from({length:150},()=>({x:R(0,1),y:R(0,1),r:R(1,3),v:R(.25,.9
 /* Ảnh */
 function mk(c1,c2,emoji){const k=document.createElement('canvas');k.width=k.height=160;const g=k.getContext('2d');const gr=g.createLinearGradient(0,0,160,160);gr.addColorStop(0,c1);gr.addColorStop(1,c2);g.fillStyle=gr;g.fillRect(0,0,160,160);g.font='84px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(emoji,80,88);return k}
 const defaults=[mk('#c62828','#6a1b1b','🎁'),mk('#1b5e20','#0b2e10','🎄'),mk('#0d47a1','#06214d','⛄'),mk('#6a1b9a','#2d0a42','🔔'),mk('#e65100','#6b2500','🦌'),mk('#004d60','#001f27','⭐')];
-const mine=[];
-const pick=()=>{const p=mine.length?mine:defaults;return p[Math.floor(Math.random()*p.length)]};
+const slots=[];let seq=0;
+// Chọn ảnh theo thứ tự 1 -> 11 rồi quay lại từ đầu (ảnh chưa tải được sẽ bị bỏ qua)
+const pick=()=>{
+  if(!slots.some(Boolean))return defaults[seq++%defaults.length];
+  for(let n=0;n<PHOTOS.length;n++){const i=seq++%PHOTOS.length;if(slots[i])return slots[i]}
+};
 let lastX=-999;
 function newPhoto(){return{img:pick(),x:0,y:-999,placed:false,s:R(48,66)*Math.max(.9,Math.min(1.15,U+.5)),sw:R(5,10),ph:R(0,6.28),rot:R(-.3,.3)}}
 const photos=Array.from({length:innerWidth<700?6:8},()=>newPhoto());
 /* Xếp ảnh: x ngẫu nhiên, không đè lên ảnh khác, không rơi lại đúng chỗ vừa rồi.
    Mọi ảnh rơi cùng tốc độ nên khoảng cách giữa các ảnh luôn được giữ. */
-function place(p,init){
+function place(p,init,idx){
   p.img=pick();p.s=R(48,66)*Math.max(.9,Math.min(1.15,U+.5));p.placed=false;
   const free=(x,y)=>photos.every(q=>q===p||!q.placed||!(Math.abs(x-q.x)<(p.s+q.s)/2+30&&Math.abs(y-q.y)<(p.s+q.s)/2+30));
   for(let i=0;i<600;i++){
     const x=R(p.s/2+14,Math.max(p.s/2+15,W-p.s/2-14));
-    const y=init?-p.s-R(0,H*1.3):-p.s-4-(i>>4)*24;
+    const y=init?-p.s-idx*(H*1.3/photos.length):-p.s-4-(i>>4)*24;
     if(Math.abs(x-lastX)<W*.12&&i<300)continue;
     if(free(x,y)){p.x=x;p.y=y;p.placed=true;lastX=x;return}
   }
   p.x=R(p.s,W-p.s);p.y=-p.s-H*.3;p.placed=true;
 }
-photos.forEach(p=>place(p,true));
-PHOTOS.forEach(src=>{const im=new Image();im.onload=()=>{
+photos.forEach((p,i)=>place(p,true,i));
+PHOTOS.forEach((src,idx)=>{const im=new Image();im.onload=()=>{
   const k=document.createElement('canvas');k.width=k.height=200;const g=k.getContext('2d');
   const q=Math.min(im.width,im.height);g.drawImage(im,(im.width-q)/2,(im.height-q)/2,q,q,0,0,200,200);
-  mine.push(k);photos.forEach(p=>{p.img=pick()});
+  slots[idx]=k;
 };im.src=src});
 function drawPhoto(p,t){
   const px=p.x+Math.sin(t*.8+p.ph)*p.sw,py=p.y,a=p.rot+Math.sin(t*.9+p.ph)*.25,s=p.s;
@@ -232,23 +236,24 @@ function tree(t,L){
   const X=p=>cx+p[0]*HW,Y=p=>top+p[1]*TH;
   const line=(pts,n)=>{ctx.beginPath();for(let i=0;i<n;i++){i?ctx.lineTo(X(pts[i]),Y(pts[i])):ctx.moveTo(X(pts[i]),Y(pts[i]))}ctx.stroke()};
   const e=k=>k*k*(3-2*k);
-  const p1=e(Math.min(1,t/4)),p2=e(Math.max(0,Math.min(1,(t-3)/1.5)));
+  const CYCLE=6.5,tc=t%CYCLE,fd=tc>CYCLE-.5?(CYCLE-tc)/.5:1; // vẽ xong ~4.5s, giữ ~1.5s, mờ 0.5s rồi vẽ lại
+  const p1=e(Math.min(1,tc/4)),p2=e(Math.max(0,Math.min(1,(tc-3)/1.5)));
   const n1=Math.floor(body.length*p1),n2=Math.floor(sw.length*p2);
   ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
-  ctx.strokeStyle='#eab36b';ctx.lineWidth=3;ctx.shadowColor='#ffb347';ctx.shadowBlur=14;
+  ctx.globalAlpha=fd;ctx.strokeStyle='#eab36b';ctx.lineWidth=3;ctx.shadowColor='#ffb347';ctx.shadowBlur=14;
   line(body,n1);line(sw,n2);
   ctx.shadowBlur=0;
   if(p1>=1){
     const Ln=26,h=Math.floor((t*.28%1)*body.length);
     for(let k=0;k<Ln;k++){const i=(h-k+body.length)%body.length,j=(i+1)%body.length;if(j===0)continue;
-      ctx.strokeStyle='#fff6d6';ctx.globalAlpha=1-k/Ln;ctx.lineWidth=5-k*.12;
+      ctx.strokeStyle='#fff6d6';ctx.globalAlpha=(1-k/Ln)*fd;ctx.lineWidth=5-k*.12;
       ctx.beginPath();ctx.moveTo(X(body[i]),Y(body[i]));ctx.lineTo(X(body[j]),Y(body[j]));ctx.stroke()}
-    ctx.globalAlpha=1;
+    ctx.globalAlpha=fd;
   }
   ctx.fillStyle='#fff3c4';
-  sparks.forEach(s=>{if(s.i>=n1)return;ctx.globalAlpha=.2+.8*Math.abs(Math.sin(t*2+s.p));ctx.beginPath();ctx.arc(X(body[s.i])+s.ox,Y(body[s.i])+s.oy,s.r,0,7);ctx.fill()});
-  const sa=Math.max(0,Math.min(1,(t-3.2)/1)),r=Math.max(13,TH*.045)*(1+Math.sin(t*3)*.08),sy=top-r*.6;
-  ctx.globalAlpha=sa;ctx.fillStyle='#e3a45f';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.shadowColor='#ffb347';ctx.shadowBlur=14;
+  sparks.forEach(s=>{if(s.i>=n1)return;ctx.globalAlpha=(.2+.8*Math.abs(Math.sin(t*2+s.p)))*fd;ctx.beginPath();ctx.arc(X(body[s.i])+s.ox,Y(body[s.i])+s.oy,s.r,0,7);ctx.fill()});
+  const sa=Math.max(0,Math.min(1,(tc-3.2)/1)),r=Math.max(13,TH*.045)*(1+Math.sin(t*3)*.08),sy=top-r*.6;
+  ctx.globalAlpha=sa*fd;ctx.fillStyle='#e3a45f';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.shadowColor='#ffb347';ctx.shadowBlur=14;
   ctx.beginPath();for(let k=0;k<10;k++){const q=k%2?r*.48:r,a=-Math.PI/2+k*Math.PI/5;ctx.lineTo(cx+Math.cos(a)*q,sy+Math.sin(a)*q)}
   ctx.closePath();ctx.fill();ctx.stroke();
   ctx.restore();
