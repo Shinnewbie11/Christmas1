@@ -91,7 +91,7 @@ const intro=document.getElementById('intro'),msg=document.getElementById('msg');
 function openGift(){
   if(started)return;started=true;t0=performance.now();startMusic();
   intro.classList.add('go');document.body.classList.add('on');
-  photos.forEach(p=>{Object.assign(p,newPhoto(false));p.y=-R(.1,1.6)});
+  photos.forEach(p=>p.placed=false);photos.forEach(p=>place(p,true));
   setTimeout(()=>intro.remove(),1700);
   setTimeout(()=>{msg.textContent=TEXTS[0];msg.style.opacity=1;let i=0;
     setInterval(()=>{msg.style.opacity=0;setTimeout(()=>{i=(i+1)%TEXTS.length;msg.textContent=TEXTS[i];msg.style.opacity=1},950)},5200)},3000);
@@ -107,15 +107,30 @@ function mk(c1,c2,emoji){const k=document.createElement('canvas');k.width=k.heig
 const defaults=[mk('#c62828','#6a1b1b','🎁'),mk('#1b5e20','#0b2e10','🎄'),mk('#0d47a1','#06214d','⛄'),mk('#6a1b9a','#2d0a42','🔔'),mk('#e65100','#6b2500','🦌'),mk('#004d60','#001f27','⭐')];
 const mine=[];
 const pick=()=>{const p=mine.length?mine:defaults;return p[Math.floor(Math.random()*p.length)]};
-function newPhoto(first){return{img:pick(),x:R(.04,.96),y:first?R(-.1,1):-.12,s:R(48,66)*Math.max(.9,Math.min(1.15,U+.5)),v:R(.3,.65),sw:R(8,24),ph:R(0,6.28),rot:R(-.3,.3)}}
-const photos=Array.from({length:innerWidth<700?6:8},()=>newPhoto(true));
+let lastX=-999;
+function newPhoto(){return{img:pick(),x:0,y:-999,placed:false,s:R(48,66)*Math.max(.9,Math.min(1.15,U+.5)),sw:R(5,10),ph:R(0,6.28),rot:R(-.3,.3)}}
+const photos=Array.from({length:innerWidth<700?6:8},()=>newPhoto());
+/* Xếp ảnh: x ngẫu nhiên, không đè lên ảnh khác, không rơi lại đúng chỗ vừa rồi.
+   Mọi ảnh rơi cùng tốc độ nên khoảng cách giữa các ảnh luôn được giữ. */
+function place(p,init){
+  p.img=pick();p.s=R(48,66)*Math.max(.9,Math.min(1.15,U+.5));p.placed=false;
+  const free=(x,y)=>photos.every(q=>q===p||!q.placed||!(Math.abs(x-q.x)<(p.s+q.s)/2+30&&Math.abs(y-q.y)<(p.s+q.s)/2+30));
+  for(let i=0;i<600;i++){
+    const x=R(p.s/2+14,Math.max(p.s/2+15,W-p.s/2-14));
+    const y=init?-p.s-R(0,H*1.3):-p.s-4-(i>>4)*24;
+    if(Math.abs(x-lastX)<W*.12&&i<300)continue;
+    if(free(x,y)){p.x=x;p.y=y;p.placed=true;lastX=x;return}
+  }
+  p.x=R(p.s,W-p.s);p.y=-p.s-H*.3;p.placed=true;
+}
+photos.forEach(p=>place(p,true));
 PHOTOS.forEach(src=>{const im=new Image();im.onload=()=>{
   const k=document.createElement('canvas');k.width=k.height=200;const g=k.getContext('2d');
   const q=Math.min(im.width,im.height);g.drawImage(im,(im.width-q)/2,(im.height-q)/2,q,q,0,0,200,200);
   mine.push(k);photos.forEach(p=>{p.img=pick()});
 };im.src=src});
 function drawPhoto(p,t){
-  const px=p.x*W+Math.sin(t*.8+p.ph)*p.sw,py=p.y*H,a=p.rot+Math.sin(t*.9+p.ph)*.25,s=p.s;
+  const px=p.x+Math.sin(t*.8+p.ph)*p.sw,py=p.y,a=p.rot+Math.sin(t*.9+p.ph)*.25,s=p.s;
   ctx.save();ctx.translate(px,py);ctx.rotate(a);
   ctx.shadowColor='#0009';ctx.shadowBlur=8;ctx.fillStyle='#fff';ctx.fillRect(-s/2-3,-s/2-3,s+6,s+6);
   ctx.shadowBlur=0;ctx.drawImage(p.img,-s/2,-s/2,s,s);ctx.restore();
@@ -261,8 +276,8 @@ function frame(now){
   });
   ctx.globalAlpha=1;
   if(started)photos.forEach((p,i)=>{
-    p.y+=p.v*dt*.09;
-    if(p.y*H>H+p.s)Object.assign(p,newPhoto(false));
+    p.y+=H*.17*dt;
+    if(p.y>H+p.s)place(p,false);
     drawPhoto(p,t+i);
   });
   requestAnimationFrame(frame);
