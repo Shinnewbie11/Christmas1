@@ -1,691 +1,273 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-<meta http-equiv="Pragma" content="no-cache" />
-<meta http-equiv="Expires" content="0" />
-<title>TobiSocial</title>
-
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Merry Christmas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap">
 <style>
-:root{
-  --bg:#000; --panel:#121214; --panel-2:#1c1c20; --line:#2a2a30;
-  --txt:#fff; --txt-dim:#a8a8b3; --txt-faint:#6c6c78;
-  --red:#fe2c55; --cyan:#25f4ee; --accent:#fe2c55;
-  --radius:16px;
-}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
-body{background:var(--bg);color:var(--txt);font-family:"Plus Jakarta Sans",sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
-button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
-input,textarea{font-family:inherit}
-img,video{display:block;max-width:100%}
-a{color:inherit;text-decoration:none}
-.hidden{display:none !important}
-::selection{background:var(--red);color:#fff}
-
-/* ---------- LOGIN ---------- */
-#login{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:var(--bg);z-index:200}
-.login-card{max-width:420px;width:100%;background:linear-gradient(180deg,#161618,#0c0c0e);border:1px solid var(--line);border-radius:24px;padding:44px 30px}
-.logo{font-family:"Bricolage Grotesque";font-weight:800;font-size:34px;letter-spacing:-1px;background:linear-gradient(100deg,var(--cyan),var(--red));-webkit-background-clip:text;background-clip:text;color:transparent}
-#login p{color:var(--txt-dim);margin:10px 0 22px;font-size:15px}
-.login-status{margin-top:16px;font-size:13px;color:var(--txt-faint);background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:12px}
-.spinner{width:34px;height:34px;border-radius:50%;margin:0 auto 18px;border:3px solid var(--line);border-top-color:var(--red);animation:spin .8s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-
-/* ---------- APP SHELL ---------- */
-#app{position:fixed;inset:0}
-
-/* ---------- TOP STORIES BAR (chỉ ở feed) ---------- */
-#topbar{position:fixed;top:0;left:0;right:0;z-index:60;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;background:linear-gradient(to bottom,rgba(0,0,0,.65),transparent)}
-.stories{display:flex;gap:11px;overflow-x:auto;padding:2px 2px 6px}
-.stories::-webkit-scrollbar{display:none}
-.story-item{flex-shrink:0;width:60px;text-align:center}
-.story-ring{width:54px;height:54px;border-radius:50%;padding:2.5px;margin:0 auto 4px;background:linear-gradient(135deg,var(--cyan),var(--red))}
-.story-ring img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:2px solid #000}
-.story-add .story-ring{background:rgba(255,255,255,.12);border:2px dashed rgba(255,255,255,.4);display:grid;place-items:center;font-size:22px;color:var(--cyan);padding:0}
-.story-name{font-size:10.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px #000}
-
-/* ---------- FEED (kiểu Facebook) ---------- */
-#feed{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 92px) 0 calc(env(safe-area-inset-bottom) + 76px);display:flex;flex-direction:column;gap:10px}
-#feed::-webkit-scrollbar{display:none}
-.fbcard{background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 14px 6px}
-.fb-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.fb-av{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#333;cursor:pointer}
-.fb-name{font-weight:800;font-size:15px;cursor:pointer}
-.fb-time{font-size:12px;color:var(--txt-faint)}
-.fb-del{margin-left:auto;font-size:20px;color:var(--txt-dim);padding:4px 8px}
-.fb-text{font-size:15.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word;margin-bottom:10px}
-.fb-media{width:100%;max-height:75vh;object-fit:cover;border-radius:12px;background:#000;margin-bottom:8px}
-.fb-media.contain{object-fit:contain}
-.fb-actions{display:flex;gap:6px;border-top:1px solid var(--line);padding-top:4px}
-.fb-act{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:9px;border-radius:9px;font-size:14px;font-weight:700;color:var(--txt-dim)}
-.fb-act:hover{background:var(--panel-2)}
-.fb-act.liked{color:var(--red)}
-
-/* ---------- VIEW: CHAT / PROFILE (cuộn thường) ---------- */
-.page{position:absolute;inset:0;bottom:0;overflow-y:auto;background:var(--bg);padding-bottom:84px}
-.page::-webkit-scrollbar{width:0}
-.page-head{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;background:rgba(0,0,0,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);font-weight:800;font-size:17px}
-.page-head .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
-
-/* CHAT */
-#chatView{display:flex;flex-direction:column;overflow:hidden;padding-bottom:calc(env(safe-area-inset-bottom) + 60px)}
-.chat-body{flex:1;min-height:0;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:11px}
-.chat-body::-webkit-scrollbar{width:0}
-.msg{display:flex;gap:9px;max-width:86%}
-.msg img.av{width:32px;height:32px;border-radius:50%;flex-shrink:0;align-self:flex-end;object-fit:cover}
-.msg .content{display:flex;flex-direction:column;gap:2px}
-.msg .who{font-size:11px;color:var(--txt-faint);padding-left:4px}
-.msg .bubble{background:var(--panel-2);border:1px solid var(--line);padding:9px 13px;border-radius:15px;font-size:14.5px;word-break:break-word}
-.msg .bubble img,.msg .bubble video{max-width:200px;max-height:240px;border-radius:10px;margin-top:2px}
-.msg.mine{margin-left:auto;flex-direction:row-reverse}
-.msg.mine .who{text-align:right;padding-right:4px;padding-left:0}
-.msg.mine .bubble{background:linear-gradient(120deg,var(--red),#ff5b7d);border-color:transparent;color:#fff;border-bottom-right-radius:5px}
-.chat-foot{display:flex;gap:8px;padding:10px 12px;background:rgba(0,0,0,.9);border-top:1px solid var(--line);flex-shrink:0}
-.chat-foot input{flex:1;background:var(--panel-2);border:1px solid var(--line);border-radius:14px;color:var(--txt);padding:12px 15px;font-size:16px;outline:none}
-.chat-foot input:focus{border-color:var(--red)}
-.chat-foot .ic{width:44px;border-radius:13px;font-size:18px;background:var(--panel-2);border:1px solid var(--line)}
-.chat-foot .send{width:46px;border-radius:13px;font-size:18px;background:linear-gradient(120deg,var(--red),#ff5b7d);color:#fff;font-weight:800}
-
-/* PROFILE */
-.pcover{height:150px;background:linear-gradient(120deg,var(--red),#7a2bff,var(--cyan));background-size:cover;background-position:center;position:relative}
-.pcover-btn{position:absolute;right:12px;bottom:12px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.25);color:#fff;padding:7px 12px;border-radius:10px;font-size:12.5px;font-weight:700}
-.phead{padding:0 18px;margin-top:-46px;display:flex;align-items:flex-end;gap:14px}
-.pav-wrap{position:relative}
-.pav{width:94px;height:94px;border-radius:50%;border:4px solid #000;object-fit:cover;background:#222}
-.pav-cam{position:absolute;right:0;bottom:2px;width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font-size:14px;display:grid;place-items:center;border:3px solid #000}
-.pinfo{flex:1;padding-bottom:6px}
-.pname{font-family:"Bricolage Grotesque";font-size:21px;font-weight:800}
-.pstats{font-size:13px;color:var(--txt-dim);margin-top:2px}
-.pbio{padding:14px 18px;font-size:14px;color:var(--txt-dim);white-space:pre-wrap}
-.pbio .ph{color:var(--txt-faint);font-style:italic}
-.btn-edit{margin:0 18px;background:var(--panel-2);border:1px solid var(--line);color:#fff;padding:9px 0;border-radius:11px;font-size:13.5px;font-weight:700;width:calc(100% - 36px)}
-.bioedit{padding:10px 18px;display:flex;flex-direction:column;gap:9px}
-.bioedit textarea{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;color:#fff;padding:11px;font-size:16px;resize:vertical;min-height:70px;outline:none}
-.bioedit .row{display:flex;gap:8px}
-.bioedit .row button{flex:1;padding:10px;border-radius:11px;font-weight:700}
-.bioedit .save{background:linear-gradient(120deg,var(--red),#ff5b7d);color:#fff}
-.bioedit .cancel{background:var(--panel-2);border:1px solid var(--line);color:var(--txt-dim)}
-.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:14px 2px 0}
-.g-item{position:relative;aspect-ratio:9/13;background:var(--panel-2);overflow:hidden;cursor:pointer}
-.g-item img,.g-item video{width:100%;height:100%;object-fit:cover}
-.g-item .g-text{width:100%;height:100%;display:grid;place-items:center;padding:8px;font-size:12px;color:var(--txt-dim);text-align:center;background:radial-gradient(120% 90% at 50% 0%,#241a2e,#0a0a0c)}
-.g-item .g-badge{position:absolute;top:5px;right:6px;font-size:13px;text-shadow:0 1px 3px #000}
-
-/* ---------- BOTTOM NAV ---------- */
-#nav{position:fixed;left:0;right:0;bottom:0;z-index:70;display:flex;justify-content:space-around;align-items:center;padding:8px 6px calc(env(safe-area-inset-bottom) + 8px);background:rgba(0,0,0,.92);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
-.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:700;color:var(--txt-faint);padding:4px}
-.nav-btn .ni{font-size:21px;line-height:1}
-.nav-btn.active{color:#fff}
-.nav-add .ni{font-size:13px;font-weight:900;background:linear-gradient(120deg,var(--cyan),var(--red));color:#000;width:42px;height:28px;border-radius:9px;display:grid;place-items:center}
-
-/* ---------- SHEETS (composer + comments) ---------- */
-.sheet-bg{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:.2s}
-.sheet-bg.open{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:91;background:var(--panel);border-radius:20px 20px 0 0;border-top:1px solid var(--line);transform:translateY(105%);transition:.28s cubic-bezier(.2,.8,.2,1);max-height:88dvh;display:flex;flex-direction:column}
-.sheet.open{transform:translateY(0)}
-.sheet-grip{width:40px;height:4px;border-radius:3px;background:var(--line);margin:10px auto 4px}
-.sheet-head{display:flex;align-items:center;padding:6px 16px 12px;font-weight:800;font-size:16px;border-bottom:1px solid var(--line)}
-.sheet-head .x{margin-left:auto;font-size:22px;color:var(--txt-dim)}
-.sheet-body{overflow-y:auto;padding:14px 16px}
-
-/* composer */
-.comp-top{display:flex;gap:11px}
-.comp-top img{width:42px;height:42px;border-radius:50%;flex-shrink:0;object-fit:cover}
-.comp textarea{flex:1;background:var(--panel-2);border:1px solid var(--line);border-radius:13px;color:#fff;padding:11px 13px;font-size:16px;resize:none;min-height:90px;outline:none}
-.comp textarea:focus{border-color:var(--red)}
-.comp-prev{margin-top:12px;border-radius:13px;overflow:hidden;border:1px solid var(--line);position:relative}
-.comp-prev .rm{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:16px;line-height:30px;text-align:center}
-.comp-act{display:flex;align-items:center;gap:8px;margin-top:12px}
-.chip{display:inline-flex;align-items:center;gap:6px;background:var(--panel-2);border:1px solid var(--line);color:var(--txt-dim);padding:9px 13px;border-radius:11px;font-size:13.5px;font-weight:700}
-.chip:hover{color:var(--cyan);border-color:var(--cyan)}
-.btn-post{margin-left:auto;background:linear-gradient(120deg,var(--red),#ff5b7d);color:#fff;font-weight:800;padding:10px 22px;border-radius:11px;font-size:14.5px}
-.btn-post:disabled{opacity:.5}
-
-/* comments */
-.cmt{display:flex;gap:9px;margin-bottom:13px}
-.cmt img{width:34px;height:34px;border-radius:50%;flex-shrink:0;object-fit:cover}
-.cmt .cn{font-weight:700;font-size:13px;color:var(--cyan)}
-.cmt .ct{font-size:14px;color:#eaeaf0}
-.cmt-foot{display:flex;gap:8px;padding:10px 16px calc(env(safe-area-inset-bottom) + 12px);border-top:1px solid var(--line)}
-.cmt-foot input{flex:1;background:var(--panel-2);border:1px solid var(--line);border-radius:13px;color:#fff;padding:11px 14px;font-size:16px;outline:none}
-.cmt-foot .send{width:46px;border-radius:13px;background:linear-gradient(120deg,var(--red),#ff5b7d);color:#fff;font-weight:800;font-size:18px}
-
-/* ---------- STORY VIEWER ---------- */
-#sv{position:fixed;inset:0;z-index:110;background:#000;display:none}
-#sv.open{display:block}
-.sv-media{width:100%;height:100%;display:grid;place-items:center;background:#000}
-.sv-media img,.sv-media video{width:100%;height:100%;object-fit:contain}
-.sv-bars{position:absolute;top:calc(env(safe-area-inset-top) + 8px);left:8px;right:8px;display:flex;gap:4px;z-index:3}
-.sv-bar{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden}
-.sv-bar .fill{height:100%;width:0;background:#fff}
-.sv-bar.done .fill{width:100%}
-.sv-bar.active .fill{animation:fill var(--dur,5s) linear forwards}
-@keyframes fill{to{width:100%}}
-.sv-top{position:absolute;top:calc(env(safe-area-inset-top) + 22px);left:12px;right:12px;display:flex;align-items:center;gap:10px;z-index:3}
-.sv-top img{width:36px;height:36px;border-radius:50%;border:2px solid rgba(255,255,255,.6);object-fit:cover}
-.sv-top .nm{font-weight:700;font-size:14px;text-shadow:0 1px 5px #000}
-.sv-top .tm{font-size:11px;color:rgba(255,255,255,.75)}
-.sv-x{position:absolute;top:calc(env(safe-area-inset-top) + 18px);right:14px;z-index:5;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;font-size:18px}
-.sv-nav{position:absolute;inset:0;display:flex;z-index:2}.sv-nav div{flex:1}
-
-/* ---------- TOAST ---------- */
-#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 80px);transform:translateX(-50%) translateY(20px);z-index:130;background:var(--panel-2);border:1px solid var(--line);color:#fff;padding:12px 18px;border-radius:13px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;text-align:center}
-#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-
-.empty{padding:50px 20px;text-align:center;color:var(--txt-faint);font-size:14px}
+:root{color-scheme:dark;--bg:#10102e;--fg:#fff3d6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0;background:var(--bg);overflow:hidden;font-family:"Great Vibes","Segoe Script","Snell Roundhand",cursive}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#msg{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);text-align:center;color:var(--fg);font-size:clamp(34px,7vw,56px);text-shadow:0 0 16px #ffb347aa;opacity:0;transition:opacity .9s;pointer-events:none}
+#snd{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:40px;height:40px;border:1px solid #ffffff55;border-radius:50%;color:#fff;background:#00000066;font-size:18px;cursor:pointer;opacity:0;transition:opacity 1.5s 1s;pointer-events:none}
+body.on #snd{opacity:1;pointer-events:auto}
+#snd:hover{background:#ffffff22}
+#intro{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:opacity .9s .5s;-webkit-tap-highlight-color:transparent;outline:none}
+#intro.go{opacity:0;pointer-events:none}
+#gift{width:clamp(150px,30vw,230px);animation:wob 2.4s infinite;transition:transform .7s,opacity .7s .2s}
+#gift svg{width:100%;display:block;overflow:visible;filter:drop-shadow(0 0 22px #ffb34766)}
+#lid{transition:transform .7s cubic-bezier(.3,1.4,.5,1),opacity .7s}
+#intro.go #lid{transform:translate(10px,-110px) rotate(-22deg);opacity:0}
+#intro.go #gift{transform:scale(1.2);opacity:0;animation:none}
+#open{margin-top:18px;color:var(--fg);font-size:clamp(34px,6vw,48px);text-shadow:0 0 14px #ffb347;animation:pulse 1.6s infinite;transition:opacity .4s}
+#intro.go #open{opacity:0}
+@keyframes wob{0%,50%,100%{transform:translateY(0) rotate(0)}8%{transform:translateY(-8px) rotate(-5deg)}16%{transform:translateY(0) rotate(5deg)}24%{transform:translateY(-5px) rotate(-3deg)}32%{transform:translateY(0) rotate(3deg)}}
+@keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
 </style>
 </head>
 <body>
-
-<!-- LOGIN -->
-<section id="login">
-  <div class="login-card">
-    <div class="logo">TobiSocial</div>
-    <p>Mạng xã hội kết nối Discord</p>
-    <div class="spinner" id="loginSpinner"></div>
-    <div class="login-status" id="loginStatus">Đang kiểm tra đăng nhập…</div>
+<canvas id="c"></canvas>
+<div id="msg">Merry Christmas</div>
+<button id="snd" aria-label="Bật/tắt nhạc">🔊</button>
+<div id="intro" role="button" tabindex="0" aria-label="Open">
+  <div id="gift">
+    <svg viewBox="0 0 200 200">
+      <rect x="30" y="92" width="140" height="94" rx="6" fill="#d32f2f"/>
+      <rect x="92" y="92" width="16" height="94" fill="#ffd54a"/>
+      <g id="lid">
+        <rect x="20" y="62" width="160" height="32" rx="6" fill="#e53935"/>
+        <rect x="92" y="62" width="16" height="32" fill="#ffd54a"/>
+        <path d="M100 58C80 20 40 30 62 52C72 60 92 60 100 58Z" fill="none" stroke="#ffd54a" stroke-width="9" stroke-linejoin="round"/>
+        <path d="M100 58C120 20 160 30 138 52C128 60 108 60 100 58Z" fill="none" stroke="#ffd54a" stroke-width="9" stroke-linejoin="round"/>
+        <circle cx="100" cy="58" r="9" fill="#ffd54a"/>
+      </g>
+    </svg>
   </div>
-</section>
-
-<!-- APP -->
-<div id="app" class="hidden">
-
-  <!-- Top stories (feed) -->
-  <div id="topbar"><div class="stories" id="storiesBar"></div></div>
-
-  <!-- FEED -->
-  <div id="feed"></div>
-
-  <!-- CHAT -->
-  <div id="chatView" class="page hidden">
-    <div class="page-head"><span class="dot"></span> Chat chung</div>
-    <div class="chat-body" id="chatBody"></div>
-    <div class="chat-foot">
-      <button class="ic" id="chatImg" title="Gửi ảnh">🖼️</button>
-      <button class="ic" id="chatVid" title="Gửi video">🎬</button>
-      <input id="chatInput" placeholder="Nhắn gì đó…" autocomplete="off">
-      <button class="send" id="chatSend">➤</button>
-    </div>
-  </div>
-
-  <!-- PROFILE -->
-  <div id="profileView" class="page hidden">
-    <div class="pcover" id="pCover"><button class="pcover-btn hidden" id="pCoverBtn" onclick="pickMedia('image','cover')">📷 Đổi ảnh bìa</button></div>
-    <div class="phead">
-      <div class="pav-wrap">
-        <img class="pav" id="pAvatar" alt="">
-        <button class="pav-cam hidden" id="pAvatarBtn" onclick="pickMedia('image','avatar')">📷</button>
-      </div>
-      <div class="pinfo"><div class="pname" id="pName"></div><div class="pstats" id="pStats"></div></div>
-    </div>
-    <button class="btn-edit hidden" id="pEditBtn" onclick="toggleBioEdit()" style="margin-top:12px">✏️ Sửa hồ sơ</button>
-    <div class="pbio" id="pBio"></div>
-    <div class="bioedit hidden" id="pBioEdit">
-      <input id="nameInput" placeholder="Tên hiển thị" maxlength="30" style="background:var(--panel-2);border:1px solid var(--line);border-radius:12px;color:#fff;padding:11px;font-size:16px;outline:none">
-      <textarea id="bioInput" placeholder="Viết giới thiệu…" maxlength="300"></textarea>
-      <div class="row"><button class="save" onclick="saveProfile()">Lưu</button><button class="cancel" onclick="toggleBioEdit()">Huỷ</button></div>
-    </div>
-    <div class="pgrid" id="pGrid"></div>
-  </div>
-
-  <!-- BOTTOM NAV -->
-  <div id="nav">
-    <button class="nav-btn" id="nbHome" onclick="location.hash='#/'"><span class="ni">🏠</span>Feed</button>
-    <button class="nav-btn nav-add" onclick="openComposer()"><span class="ni">＋</span></button>
-    <button class="nav-btn" id="nbChat" onclick="location.hash='#/chat'"><span class="ni">💬</span>Chat</button>
-    <button class="nav-btn" id="nbMe" onclick="goProfile(me.id)"><span class="ni">👤</span>Tôi</button>
-  </div>
+  <div id="open">Open</div>
 </div>
-
-<!-- COMPOSER SHEET -->
-<div class="sheet-bg" id="compBg" onclick="closeComposer()"></div>
-<div class="sheet" id="compSheet">
-  <div class="sheet-grip"></div>
-  <div class="sheet-head">Tạo bài viết<button class="x" onclick="closeComposer()">✕</button></div>
-  <div class="sheet-body comp">
-    <div class="comp-top">
-      <img id="compAvatar" alt="">
-      <textarea id="postText" placeholder="Bạn đang nghĩ gì thế?"></textarea>
-    </div>
-    <div id="postPreview"></div>
-    <div class="comp-act">
-      <button class="chip" onclick="pickMedia('image','post')">🖼️ Ảnh</button>
-      <button class="chip" onclick="pickMedia('video','post')">🎬 Video</button>
-      <button class="btn-post" id="btnPost" onclick="submitPost()">Đăng</button>
-    </div>
-  </div>
-</div>
-
-<!-- COMMENTS SHEET -->
-<div class="sheet-bg" id="cmtBg" onclick="closeComments()"></div>
-<div class="sheet" id="cmtSheet">
-  <div class="sheet-grip"></div>
-  <div class="sheet-head" id="cmtTitle">Bình luận<button class="x" onclick="closeComments()">✕</button></div>
-  <div class="sheet-body" id="cmtList" style="flex:1"></div>
-  <div class="cmt-foot">
-    <input id="cmtInput" placeholder="Viết bình luận…" autocomplete="off">
-    <button class="send" id="cmtSend">➤</button>
-  </div>
-</div>
-
-<!-- STORY VIEWER -->
-<div id="sv">
-  <button class="sv-x" onclick="closeStory()">✕</button>
-  <div class="sv-bars" id="svBars"></div>
-  <div class="sv-top" id="svTop"></div>
-  <div class="sv-media" id="svMedia"></div>
-  <div class="sv-nav"><div onclick="prevStory()"></div><div onclick="nextStory()"></div></div>
-</div>
-
-<input type="file" id="mediaPicker" style="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;border:0;padding:0;">
-<div id="toast"></div>
-
 <script>
-/* ========== CẤU HÌNH ========== */
-const firebaseConfig = {
-  apiKey:            "AIzaSyDD9cobyAok1NixsqBhsIsjm4RjFpQ3nI4",
-  authDomain:        "tobisocial-c1222.firebaseapp.com",
-  databaseURL:       "https://tobisocial-c1222-default-rtdb.firebaseio.com",
-  projectId:         "tobisocial-c1222",
-  storageBucket:     "tobisocial-c1222.firebasestorage.app",
-  messagingSenderId: "16328708651",
-  appId:             "1:16328708651:web:c0707cdcf8fc0d54e6106e"
-};
-// ẢNH: nén & lưu thẳng Firebase (không cần gì). VIDEO: qua Cloudinary — điền 2 dòng dưới:
-const CLOUDINARY_CLOUD  = "dttjzw7em";
-const CLOUDINARY_PRESET = "sll6igjl";
-const VIDEO_MAX_BYTES   = 80 * 1024 * 1024;
-const STORY_TTL = 24 * 60 * 60 * 1000;
+/* ============ CẤU HÌNH (sửa ở đây) ============ */
+// ===== ẢNH =====
+// Bỏ ảnh vào thư mục images/ rồi ghi đúng tên file ở đây (mỗi dòng 1 ảnh).
+// Đuôi file và chữ hoa/thường phải khớp đúng (.jpg khác .JPG).
+// Thêm hoặc bớt dòng đều được, không bắt buộc đúng 11 ảnh.
+const PHOTOS=[
+  'images/1.jpg',
+  'images/2.jpg',
+  'images/3.jpg',
+  'images/4.jpg',
+  'images/5.jpg',
+  'images/6.jpg',
+  'images/7.jpg',
+  'images/8.jpg',
+  'images/9.jpg',
+  'images/10.jpg',
+  'images/11.jpg'
+];
+// ===== NHẠC =====
+// Bài hát để trong thư mục music/ ; nếu không tìm thấy file sẽ dùng nhạc Jingle Bells tự tạo
+const MUSIC_SRC='music/christmas-is-coming.mp3';
+const TEXTS=['Merry Christmas','Giáng sinh an lành'];
+const TRANSFORM_AT=12; // giây: lần đổi đầu tiên (người tuyết -> ông già Noel)
+const HOLD=10;         // giây: giữ nguyên mỗi nhân vật trước khi đổi qua lại
+const MORPH=1.4;       // giây: thời gian biến hình
+/* ============================================== */
 
-firebase.initializeApp(firebaseConfig);
-const db = firebase.database();
-console.log('%c TobiSocial build 2026-06-06j (Facebook-style) ','background:#1877f2;color:#fff;padding:3px 8px;border-radius:4px;font-weight:bold');
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let W,H,DPR,U,started=false,t0=0;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);U=Math.min(H/720,W/1000)}
+addEventListener('resize',resize);resize();
+const R=(a,b)=>a+Math.random()*(b-a);
 
-let me=null, allPosts=[], allStories=[], pendingMedia=null;
-let currentView='home', currentProfileId=null, userCache={}, commentCounts={};
+/* Bố cục: máy tính = người trái, cây phải | điện thoại dọc = cây trên, người dưới */
+function lay(){
+  if(H>W*1.05){const TH=Math.min(H*.34,W*.78);return{tcx:W*.5,ttop:H*.12,TH,hx:W*.5,hy:H*.8,hs:Math.min(W/420,H*.32/330)}}
+  const TH=Math.min(H*.58,W*.5);return{tcx:W*.73,ttop:H*.8-TH,TH,hx:W*.24,hy:H*.84,hs:U*1.05}
+}
 
-const $=(id)=>document.getElementById(id);
-const esc=(s)=>String(s||"").replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const timeAgo=(t)=>{const s=Math.floor((Date.now()-t)/1000);if(s<60)return"vừa xong";if(s<3600)return Math.floor(s/60)+" phút";if(s<86400)return Math.floor(s/3600)+" giờ";return new Date(t).toLocaleDateString('vi-VN');};
-const avatarOf=(id,fb)=>(userCache[id]&&userCache[id].avatar)||fb||'';
-const nameOf=(id,fb)=>(userCache[id]&&userCache[id].name)||fb||'Người dùng';
-const vthumb=(u)=>{
-  if(!u)return '';
-  if(/\.(mp4|mov|webm|avi|mkv|m4v)$/i.test(u)) return u.replace(/\.(mp4|mov|webm|avi|mkv|m4v)$/i,'.jpg');
-  if(u.includes('/video/upload/')) return u+'.jpg';
-  return u;
-};
-let _tt=null;
-function toast(msg,ms=2200){const t=$('toast');if(!t)return;t.textContent=msg;t.classList.add('show');clearTimeout(_tt);_tt=setTimeout(()=>t.classList.remove('show'),ms);}
+/* Mở hộp quà */
+const intro=document.getElementById('intro'),msg=document.getElementById('msg');
+function openGift(){
+  if(started)return;started=true;t0=performance.now();startMusic();
+  intro.classList.add('go');document.body.classList.add('on');
+  photos.forEach(p=>{Object.assign(p,newPhoto(false));p.y=-R(.1,1.6)});
+  setTimeout(()=>intro.remove(),1700);
+  setTimeout(()=>{msg.textContent=TEXTS[0];msg.style.opacity=1;let i=0;
+    setInterval(()=>{msg.style.opacity=0;setTimeout(()=>{i=(i+1)%TEXTS.length;msg.textContent=TEXTS[i];msg.style.opacity=1},950)},5200)},3000);
+}
+intro.addEventListener('click',openGift);
+intro.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')openGift()});
 
-/* ========== ĐĂNG NHẬP ========== */
-async function boot(){
-  const token=new URLSearchParams(location.search).get('token');
-  if(token){
-    $('loginStatus').textContent="Đang xác thực token…";
-    try{
-      const snap=await db.ref('loginTokens/'+token).get();
-      if(snap.exists()){
-        const d=snap.val();
-        if(d.createdAt && Date.now()-d.createdAt>10*60*1000) return fail("Link đã hết hạn. Gõ lại lệnh trong Discord nhé.");
-        me={id:String(d.discordId),name:d.username,avatar:d.avatar,discordAvatar:d.avatar,discordName:d.username};
-        localStorage.setItem('tobi_me',JSON.stringify(me));
-        history.replaceState({},"",location.pathname);
-        return enterApp();
-      }
-      return fail("Token không hợp lệ hoặc đã dùng. Lấy link mới trong Discord nhé.");
-    }catch(e){console.error(e);return fail("Lỗi kết nối Firebase.");}
+/* Tuyết */
+const flakes=Array.from({length:150},()=>({x:R(0,1),y:R(0,1),r:R(1,3),v:R(.25,.9),d:R(0,6.28)}));
+
+/* Ảnh */
+function mk(c1,c2,emoji){const k=document.createElement('canvas');k.width=k.height=160;const g=k.getContext('2d');const gr=g.createLinearGradient(0,0,160,160);gr.addColorStop(0,c1);gr.addColorStop(1,c2);g.fillStyle=gr;g.fillRect(0,0,160,160);g.font='84px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(emoji,80,88);return k}
+const defaults=[mk('#c62828','#6a1b1b','🎁'),mk('#1b5e20','#0b2e10','🎄'),mk('#0d47a1','#06214d','⛄'),mk('#6a1b9a','#2d0a42','🔔'),mk('#e65100','#6b2500','🦌'),mk('#004d60','#001f27','⭐')];
+const mine=[];
+const pick=()=>{const p=mine.length?mine:defaults;return p[Math.floor(Math.random()*p.length)]};
+function newPhoto(first){return{img:pick(),x:R(.04,.96),y:first?R(-.1,1):-.12,s:R(48,66)*Math.max(.9,Math.min(1.15,U+.5)),v:R(.3,.65),sw:R(8,24),ph:R(0,6.28),rot:R(-.3,.3)}}
+const photos=Array.from({length:innerWidth<700?6:8},()=>newPhoto(true));
+PHOTOS.forEach(src=>{const im=new Image();im.onload=()=>{
+  const k=document.createElement('canvas');k.width=k.height=200;const g=k.getContext('2d');
+  const q=Math.min(im.width,im.height);g.drawImage(im,(im.width-q)/2,(im.height-q)/2,q,q,0,0,200,200);
+  mine.push(k);photos.forEach(p=>{p.img=pick()});
+};im.src=src});
+function drawPhoto(p,t){
+  const px=p.x*W+Math.sin(t*.8+p.ph)*p.sw,py=p.y*H,a=p.rot+Math.sin(t*.9+p.ph)*.25,s=p.s;
+  ctx.save();ctx.translate(px,py);ctx.rotate(a);
+  ctx.shadowColor='#0009';ctx.shadowBlur=8;ctx.fillStyle='#fff';ctx.fillRect(-s/2-3,-s/2-3,s+6,s+6);
+  ctx.shadowBlur=0;ctx.drawImage(p.img,-s/2,-s/2,s,s);ctx.restore();
+}
+
+/* Nhạc */
+const A=[[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4]];
+const Bp=[[65,1],[65,1],[65,1.5],[65,.5],[65,1],[64,1],[64,1],[64,.5],[64,.5],[64,1],[62,1],[62,1],[64,1],[62,2],[67,2]];
+const Cp=[[65,1],[65,1],[65,1],[65,1],[65,1],[64,1],[64,1],[64,.5],[64,.5],[67,1],[67,1],[65,1],[62,1],[60,4]];
+const SONG=[...A,...Bp,...A,...Cp];
+let ac,master,audio,muted=false;
+function note(m,t,d,v){const f=440*Math.pow(2,(m-69)/12);[[1,1],[2,.35],[3,.12]].forEach(([k,a])=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*k;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*a,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+Math.max(d,.5)+.4);o.connect(g);g.connect(master);o.start(t);o.stop(t+Math.max(d,.5)+.6)})}
+function playSong(){
+  const B=60/132;let t=ac.currentTime+.15;const t0=t;let tot=0;
+  SONG.forEach(([m,b])=>{note(m,t,b*B,.22);t+=b*B;tot+=b});
+  for(let k=0;k*4<tot;k++)note(k%2?43:48,t0+k*4*B,3.5*B,.12);
+  setTimeout(playSong,(t-ac.currentTime-.1)*1000);
+}
+function synth(){
+  if(ac)return;audio=null;
+  try{ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=muted?0:.5;master.connect(ac.destination);playSong()}catch(e){}
+}
+function startMusic(){
+  if(!MUSIC_SRC){synth();return}
+  audio=new Audio(MUSIC_SRC);audio.loop=true;
+  audio.addEventListener('error',synth);
+  const p=audio.play();if(p&&p.catch)p.catch(synth);
+}
+document.getElementById('snd').addEventListener('click',e=>{
+  muted=!muted;if(audio)audio.muted=muted;else if(master)master.gain.value=muted?0:.5;
+  e.currentTarget.textContent=muted?'🔇':'🔊';
+});
+
+/* Người tuyết */
+function groundGlow(){const gg=ctx.createRadialGradient(0,10,10,0,10,170);gg.addColorStop(0,'#fff');gg.addColorStop(1,'#fff0');ctx.fillStyle=gg;ctx.beginPath();ctx.ellipse(0,10,170,26,0,0,7);ctx.fill()}
+function snowman(t,gx,gy,sc){
+  ctx.save();ctx.translate(gx,gy);ctx.scale(sc,sc);groundGlow();
+  ctx.scale(1+Math.sin(t*3)*.012,1-Math.sin(t*3)*.02);
+  const ball=(x,y,r)=>{const g=ctx.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r);g.addColorStop(0,'#fff');g.addColorStop(1,'#b9cfe8');ctx.fillStyle=g;ctx.shadowColor='#9fd0ff';ctx.shadowBlur=14;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.shadowBlur=0};
+  ctx.strokeStyle='#5b3a1e';ctx.lineCap='round';ctx.lineWidth=5;
+  ctx.beginPath();ctx.moveTo(-42,-175);ctx.lineTo(-100,-150);ctx.moveTo(-85,-157);ctx.lineTo(-100,-185);ctx.stroke();
+  ctx.save();ctx.translate(42,-175);ctx.rotate(-.95+Math.sin(t*4)*.45);
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(78,0);ctx.moveTo(55,0);ctx.lineTo(72,-16);ctx.moveTo(62,0);ctx.lineTo(80,10);ctx.stroke();ctx.restore();
+  ball(0,-70,70);ball(0,-165,50);
+  ctx.save();ctx.translate(0,-215);ctx.rotate(Math.sin(t*1.5)*.05);ctx.translate(0,215);
+  ball(0,-245,36);
+  const bl=(Math.sin(t*.9)>.96)?.1:1;
+  ctx.fillStyle='#111';[-12,12].forEach(x=>{ctx.beginPath();ctx.ellipse(x,-252,3.5,3.5*bl,0,0,7);ctx.fill()});
+  ctx.fillStyle='#ff8a1f';ctx.beginPath();ctx.moveTo(0,-246);ctx.lineTo(32,-241);ctx.lineTo(0,-237);ctx.fill();
+  ctx.fillStyle='#111';for(let i=-2;i<=2;i++){ctx.beginPath();ctx.arc(i*6,-226-Math.abs(i)*1.5+3,1.8,0,7);ctx.fill()}
+  ctx.fillRect(-34,-277,68,7);ctx.fillRect(-22,-312,44,36);
+  ctx.fillStyle='#d32f2f';ctx.fillRect(-22,-286,44,9);
+  ctx.restore();
+  ctx.fillStyle='#222';[-188,-165,-142].forEach(y=>{ctx.beginPath();ctx.arc(0,y,4,0,7);ctx.fill()});
+  ctx.strokeStyle='#e53935';ctx.lineWidth=13;ctx.beginPath();ctx.arc(0,-215,36,.15*Math.PI,.85*Math.PI);ctx.stroke();
+  const fl=Math.sin(t*5)*8;ctx.lineWidth=11;ctx.beginPath();ctx.moveTo(20,-208);ctx.quadraticCurveTo(38+fl,-190,32+fl*1.6,-165);ctx.stroke();
+  ctx.restore();
+}
+
+/* Ông già Noel */
+function santa(t,gx,gy,sc){
+  const red='#d32f2f';
+  ctx.save();ctx.translate(gx,gy);ctx.scale(sc,sc);groundGlow();
+  ctx.scale(1+Math.sin(t*3)*.012,1-Math.sin(t*3)*.02);
+  ctx.lineCap='round';
+  ctx.fillStyle='#1a1a1a';[-26,26].forEach(x=>{ctx.beginPath();ctx.ellipse(x,-9,24,11,0,0,7);ctx.fill()});
+  ctx.fillStyle=red;ctx.fillRect(-36,-82,32,72);ctx.fillRect(4,-82,32,72);
+  ctx.beginPath();ctx.ellipse(0,-132,58,74,0,0,7);ctx.fill();
+  ctx.fillStyle='#fff';ctx.fillRect(-6,-198,12,132);
+  ctx.fillStyle='#111';ctx.fillRect(-57,-120,114,16);
+  ctx.strokeStyle='#f6c945';ctx.lineWidth=4;ctx.strokeRect(-11,-123,22,22);
+  ctx.strokeStyle=red;ctx.lineWidth=24;
+  ctx.beginPath();ctx.moveTo(-48,-172);ctx.lineTo(-88,-132);ctx.stroke();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-90,-130,13,0,7);ctx.fill();
+  ctx.save();ctx.translate(48,-172);ctx.rotate(-1.15+Math.sin(t*4)*.4);
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(62,0);ctx.stroke();ctx.beginPath();ctx.arc(66,0,13,0,7);ctx.fill();ctx.restore();
+  ctx.save();ctx.translate(0,-200);ctx.rotate(Math.sin(t*1.5)*.05);ctx.translate(0,200);
+  ctx.fillStyle='#ffd3b0';ctx.beginPath();ctx.arc(0,-222,30,0,7);ctx.fill();
+  ctx.fillStyle='#f4a3a3';[-17,17].forEach(x=>{ctx.beginPath();ctx.arc(x,-214,6,0,7);ctx.fill()});
+  const bl=(Math.sin(t*.9)>.96)?.1:1;
+  ctx.fillStyle='#222';[-10,10].forEach(x=>{ctx.beginPath();ctx.ellipse(x,-229,3,3*bl,0,0,7);ctx.fill()});
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(-31,-222);ctx.quadraticCurveTo(-38,-166,0,-162);ctx.quadraticCurveTo(38,-166,31,-222);ctx.quadraticCurveTo(0,-200,-31,-222);ctx.fill();
+  [[-10,.3],[10,-.3]].forEach(([x,r])=>{ctx.beginPath();ctx.ellipse(x,-209,12,7,r,0,7);ctx.fill()});
+  ctx.fillStyle='#f08a8a';ctx.beginPath();ctx.arc(0,-218,5,0,7);ctx.fill();
+  const sw=Math.sin(t*3)*5;
+  ctx.fillStyle=red;ctx.beginPath();ctx.moveTo(-31,-244);ctx.quadraticCurveTo(-20,-296,28+sw,-282);ctx.quadraticCurveTo(36,-262,31,-244);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#fff';ctx.fillRect(-35,-250,70,14);ctx.beginPath();ctx.arc(29+sw,-282,9,0,7);ctx.fill();
+  ctx.restore();ctx.restore();
+}
+
+/* Cây thông: một đường nét ánh sáng vàng */
+function spline(p,seg){const o=[];for(let i=0;i<p.length-1;i++){const a=p[Math.max(i-1,0)],b=p[i],c=p[i+1],d=p[Math.min(i+2,p.length-1)];for(let s=0;s<seg;s++){const t=s/seg,t2=t*t,t3=t2*t;const f=k=>.5*(2*b[k]+(-a[k]+c[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t2+(-a[k]+3*b[k]-3*c[k]+d[k])*t3);o.push([f(0),f(1)])}}o.push(p[p.length-1]);return o}
+const RS=[[.12,1],[.12,.92],[.22,.88],[.82,.86],[.58,.8],[.26,.67],[.58,.62],[.4,.55],[.18,.42],[.34,.36],[.24,.28],[.1,.12],[0,.02]];
+const body=spline(RS.map(([x,y])=>[-x,y]).concat(RS.slice().reverse().slice(1)),14);
+const sw=spline([[-1.45,.93],[-.8,.96],[-.1,.97],[.7,.95],[1.45,.88]],14);
+const sparks=Array.from({length:34},()=>({i:Math.floor(R(0,body.length)),ox:R(-12,12),oy:R(-12,12),p:R(0,6.28),r:R(1.2,2.6)}));
+function tree(t,L){
+  const TH=L.TH,HW=TH*.4,cx=L.tcx,top=L.ttop;
+  const X=p=>cx+p[0]*HW,Y=p=>top+p[1]*TH;
+  const line=(pts,n)=>{ctx.beginPath();for(let i=0;i<n;i++){i?ctx.lineTo(X(pts[i]),Y(pts[i])):ctx.moveTo(X(pts[i]),Y(pts[i]))}ctx.stroke()};
+  const e=k=>k*k*(3-2*k);
+  const p1=e(Math.min(1,t/4)),p2=e(Math.max(0,Math.min(1,(t-3)/1.5)));
+  const n1=Math.floor(body.length*p1),n2=Math.floor(sw.length*p2);
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.strokeStyle='#eab36b';ctx.lineWidth=3;ctx.shadowColor='#ffb347';ctx.shadowBlur=14;
+  line(body,n1);line(sw,n2);
+  ctx.shadowBlur=0;
+  if(p1>=1){
+    const Ln=26,h=Math.floor((t*.28%1)*body.length);
+    for(let k=0;k<Ln;k++){const i=(h-k+body.length)%body.length,j=(i+1)%body.length;if(j===0)continue;
+      ctx.strokeStyle='#fff6d6';ctx.globalAlpha=1-k/Ln;ctx.lineWidth=5-k*.12;
+      ctx.beginPath();ctx.moveTo(X(body[i]),Y(body[i]));ctx.lineTo(X(body[j]),Y(body[j]));ctx.stroke()}
+    ctx.globalAlpha=1;
   }
-  const saved=localStorage.getItem('tobi_me');
-  if(saved){me=JSON.parse(saved);me.id=String(me.id);return enterApp();}
-  fail("Bạn chưa đăng nhập. Vào Discord gõ <b>tweb</b> để lấy link đăng nhập.");
-}
-function fail(m){$('loginSpinner').classList.add('hidden');$('loginStatus').innerHTML=m;}
-function logout(){localStorage.removeItem('tobi_me');location.href=location.pathname;}
-
-async function enterApp(){
-  $('login').classList.add('hidden');
-  $('app').classList.remove('hidden');
-  if(!me.discordAvatar)me.discordAvatar=me.avatar;
-  if(!me.discordName)me.discordName=me.name;
-  let prof={};
-  try{const s=await db.ref('users/'+me.id).get();if(s.exists())prof=s.val();}catch{}
-  me.avatar=prof.avatar||me.discordAvatar;
-  me.name=prof.name||me.discordName;   // tên tuỳ chỉnh thắng
-  const upd={lastSeen:Date.now()};
-  if(!prof.avatar)upd.avatar=me.avatar;
-  if(!prof.name) upd.name=me.name;     // chỉ set tên lần đầu
-  db.ref('users/'+me.id).update(upd);
-  localStorage.setItem('tobi_me',JSON.stringify(me));
-  $('compAvatar').src=me.avatar;
-  ensureObserver();
-  listenUsers(); listenCommentCounts(); listenFeed(); listenStories(); listenChat(); bindChat(); bindComments();
-  window.addEventListener('hashchange',renderRoute);
-  renderRoute();
+  ctx.fillStyle='#fff3c4';
+  sparks.forEach(s=>{if(s.i>=n1)return;ctx.globalAlpha=.2+.8*Math.abs(Math.sin(t*2+s.p));ctx.beginPath();ctx.arc(X(body[s.i])+s.ox,Y(body[s.i])+s.oy,s.r,0,7);ctx.fill()});
+  const sa=Math.max(0,Math.min(1,(t-3.2)/1)),r=Math.max(13,TH*.045)*(1+Math.sin(t*3)*.08),sy=top-r*.6;
+  ctx.globalAlpha=sa;ctx.fillStyle='#e3a45f';ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.shadowColor='#ffb347';ctx.shadowBlur=14;
+  ctx.beginPath();for(let k=0;k<10;k++){const q=k%2?r*.48:r,a=-Math.PI/2+k*Math.PI/5;ctx.lineTo(cx+Math.cos(a)*q,sy+Math.sin(a)*q)}
+  ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.restore();
 }
 
-/* ========== ĐIỀU HƯỚNG ========== */
-function goProfile(id){location.hash='#/u/'+id;}
-function renderRoute(){
-  const h=location.hash;
-  $('feed').classList.add('hidden'); $('chatView').classList.add('hidden'); $('profileView').classList.add('hidden'); $('topbar').classList.add('hidden');
-  $('nbHome').classList.remove('active'); $('nbChat').classList.remove('active'); $('nbMe').classList.remove('active');
-  if(h.startsWith('#/chat')){
-    currentView='chat'; $('chatView').classList.remove('hidden'); $('nbChat').classList.add('active');
-  }else if(h.startsWith('#/u/')){
-    currentView='profile'; currentProfileId=h.slice(4);
-    $('profileView').classList.remove('hidden');
-    if(currentProfileId===me.id)$('nbMe').classList.add('active');
-    renderProfile(currentProfileId);
-  }else{
-    currentView='home'; $('feed').classList.remove('hidden'); $('topbar').classList.remove('hidden'); $('nbHome').classList.add('active');
+/* Vòng lặp */
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;const t=(now-t0)/1000;
+  ctx.globalAlpha=1;ctx.fillStyle='#10102e';ctx.fillRect(0,0,W,H);
+  if(started){
+    const L=lay();tree(t,L);
+    const fi=Math.min(1,t/1.2);let k=0,bp=0;
+    const u=t-TRANSFORM_AT;
+    if(u>=0){const P=HOLD+MORPH,c=u%(2*P);
+      if(c<MORPH){bp=c/MORPH;k=bp}else if(c<P)k=1;else if(c<P+MORPH){bp=(c-P)/MORPH;k=1-bp}}
+    if(k<1){ctx.save();ctx.globalAlpha=fi*(1-k);snowman(t,L.hx,L.hy,L.hs);ctx.restore()}
+    if(k>0){ctx.save();ctx.globalAlpha=fi*k;santa(t,L.hx,L.hy,L.hs);ctx.restore()}
+    if(bp>0&&bp<1){ctx.fillStyle='#ffe28a';for(let i=0;i<30;i++){const a=i/30*6.283,d=bp*170*L.hs;ctx.globalAlpha=1-bp;ctx.beginPath();ctx.arc(L.hx+Math.cos(a)*d,L.hy-150*L.hs+Math.sin(a)*d,3.5*(1-bp)+1,0,7);ctx.fill()}}
   }
-}
-
-/* ========== ẢNH/VIDEO ========== */
-function pickMedia(type,target){
-  const input=$('mediaPicker');
-  input.accept=type==='video'?'video/*':'image/*';
-  input.value='';
-  input.onchange=async()=>{
-    const file=input.files&&input.files[0]; if(!file)return;
-    const maxDim=target==='avatar'?256:target==='cover'?1200:1080;
-    toast('⏳ Đang xử lý…',60000);
-    const res=await processMedia(file,type,maxDim);
-    if(!res)return;
-    toast('✅ Xong!');
-    if(target==='post'){pendingMedia={url:res,type};renderPreview();}
-    if(target==='story'){await createStory(res,type);toast('✅ Đã đăng tin!');}
-    if(target==='avatar'){await saveAvatar(res);toast('✅ Đã đổi ảnh đại diện!');}
-    if(target==='cover'){await saveCover(res);toast('✅ Đã đổi ảnh bìa!');}
-    if(target==='chat'){sendChatMedia(res,type);}
-  };
-  input.click();
-}
-function processMedia(file,type,maxDim){
-  return new Promise((resolve)=>{
-    if(type==='image'){
-      // GIF: giữ nguyên để chạy hoạt ảnh (không nén qua canvas vì sẽ mất động)
-      if(file.type==='image/gif'){
-        if(file.size>2.5*1024*1024){toast('⚠️ GIF quá lớn (>2.5MB). Chọn GIF nhẹ hơn nhé.',4500);resolve(null);return;}
-        const rg=new FileReader();
-        rg.onload=()=>resolve(rg.result);
-        rg.onerror=()=>{toast('❌ Lỗi đọc GIF.',3500);resolve(null);};
-        rg.readAsDataURL(file);
-        return;
-      }
-      const r=new FileReader();
-      r.onload=()=>{
-        const img=new Image();
-        img.onload=()=>{
-          let w=img.width,h=img.height;
-          if(w>=h&&w>maxDim){h=Math.round(h*maxDim/w);w=maxDim;}
-          else if(h>w&&h>maxDim){w=Math.round(w*maxDim/h);h=maxDim;}
-          const cv=document.createElement('canvas');cv.width=w;cv.height=h;
-          cv.getContext('2d').drawImage(img,0,0,w,h);
-          resolve(cv.toDataURL('image/jpeg',0.72));
-        };
-        img.onerror=()=>{toast('❌ Không đọc được ảnh.',3500);resolve(null);};
-        img.src=r.result;
-      };
-      r.onerror=()=>{toast('❌ Lỗi đọc ảnh.',3500);resolve(null);};
-      r.readAsDataURL(file);
-    }else{
-      if(CLOUDINARY_CLOUD.startsWith('ĐIỀN')||CLOUDINARY_PRESET.startsWith('ĐIỀN')){
-        toast('⚠️ Chưa cấu hình Cloudinary cho video. Điền 2 dòng CLOUDINARY ở đầu file nhé.',5500);resolve(null);return;
-      }
-      if(file.size>VIDEO_MAX_BYTES){toast('⚠️ Video quá lớn (>80MB).',4500);resolve(null);return;}
-      const fd=new FormData();fd.append('file',file);fd.append('upload_preset',CLOUDINARY_PRESET);
-      fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD}/auto/upload`,{method:'POST',body:fd})
-        .then(r=>r.json()).then(d=>{if(d.secure_url)resolve(d.secure_url);else throw new Error(d.error?.message||'fail');})
-        .catch(e=>{console.error(e);toast('❌ Up video lỗi. Kiểm tra preset (Unsigned).',4500);resolve(null);});
-    }
+  ctx.fillStyle='#fff';
+  flakes.forEach(f=>{
+    f.y+=f.v*dt*.12;f.d+=dt;if(f.y>1.02){f.y=-.02;f.x=Math.random()}
+    ctx.globalAlpha=.5+f.r/8;ctx.beginPath();ctx.arc(f.x*W+Math.sin(f.d)*12,f.y*H,f.r,0,7);ctx.fill();
   });
-}
-
-/* ========== COMPOSER ========== */
-function openComposer(){$('compBg').classList.add('open');$('compSheet').classList.add('open');$('compAvatar').src=me.avatar;}
-function closeComposer(){$('compBg').classList.remove('open');$('compSheet').classList.remove('open');}
-function renderPreview(){
-  const box=$('postPreview');
-  if(!pendingMedia){box.innerHTML="";return;}
-  const m=pendingMedia.type==='video'?`<video src="${pendingMedia.url}" controls></video>`:`<img src="${pendingMedia.url}">`;
-  box.innerHTML=`<div class="comp-prev">${m}<div class="rm" onclick="clearMedia()">✕</div></div>`;
-}
-function clearMedia(){pendingMedia=null;renderPreview();}
-async function submitPost(){
-  const text=$('postText').value.trim();
-  if(!text&&!pendingMedia){toast('Nhập nội dung hoặc chọn ảnh/video nhé.');return;}
-  $('btnPost').disabled=true;
-  await db.ref('posts').push({authorId:me.id,authorName:me.name,authorAvatar:me.avatar,text,mediaUrl:pendingMedia?.url||null,mediaType:pendingMedia?.type||null,createdAt:Date.now(),likes:{}});
-  $('postText').value="";clearMedia();$('btnPost').disabled=false;closeComposer();
-  location.hash='#/';
-  setTimeout(()=>{const f=$('feed');if(f)f.scrollTop=0;},150); // lên đầu để thấy bài vừa đăng
-  toast('✅ Đã đăng!');
-}
-
-/* ========== FEED (TikTok) ========== */
-function listenFeed(){
-  db.ref('posts').limitToLast(80).on('value',snap=>{
-    allPosts=[];snap.forEach(c=>allPosts.push({id:c.key,...c.val()}));allPosts.reverse();
-    renderFeed();
-    if(currentView==='profile')renderProfile(currentProfileId);
+  ctx.globalAlpha=1;
+  if(started)photos.forEach((p,i)=>{
+    p.y+=p.v*dt*.09;
+    if(p.y*H>H+p.s)Object.assign(p,newPhoto(false));
+    drawPhoto(p,t+i);
   });
+  requestAnimationFrame(frame);
 }
-let feedObserver=null;
-function ensureObserver(){}
-function renderFeed(){
-  const wrap=$('feed');
-  if(!allPosts.length){wrap.innerHTML='<div class="empty" style="padding:60px 20px;text-align:center">Chưa có bài viết. Bấm ＋ để đăng bài đầu tiên!</div>';return;}
-  const top=wrap.scrollTop;
-  wrap.innerHTML='';
-  allPosts.forEach(p=>{
-    try{ wrap.appendChild(buildCard(p)); }
-    catch(e){ console.error('Lỗi dựng bài',p.id,p.mediaType,e); }
-  });
-  wrap.scrollTop=top; // giữ vị trí cuộn
-}
-function buildCard(p){
-  const card=document.createElement('div');
-  card.className='fbcard';card.id='tik-'+p.id;card.dataset.pid=p.id;
-  let media='';
-  if(p.mediaUrl&&p.mediaType==='video') media=`<video class="fb-media contain" src="${esc(p.mediaUrl)}" poster="${esc(vthumb(p.mediaUrl))}" preload="metadata" controls playsinline webkit-playsinline></video>`;
-  else if(p.mediaUrl) media=`<img class="fb-media" src="${esc(p.mediaUrl)}">`;
-  const own=p.authorId===me.id;
-  card.innerHTML=`
-    <div class="fb-head">
-      <img class="fb-av" data-av src="${esc(avatarOf(p.authorId,p.authorAvatar))}">
-      <div>
-        <div class="fb-name" data-name>${esc(nameOf(p.authorId,p.authorName))}</div>
-        <div class="fb-time">${timeAgo(p.createdAt)}</div>
-      </div>
-      ${own?'<button class="fb-del" data-del>🗑️</button>':''}
-    </div>
-    ${p.text?`<div class="fb-text">${esc(p.text)}</div>`:''}
-    ${media}
-    <div class="fb-actions">
-      <button class="fb-act like" data-like><span class="ico">🤍</span><span>Thích</span><span class="cnt"></span></button>
-      <button class="fb-act cmt" data-cmt><span>💬</span><span>Bình luận</span><span class="cnt"></span></button>
-    </div>`;
-  card.querySelector('[data-av]').onclick=()=>goProfile(p.authorId);
-  card.querySelector('[data-name]').onclick=()=>goProfile(p.authorId);
-  card.querySelector('[data-like]').onclick=()=>toggleLike(p.id);
-  card.querySelector('[data-cmt]').onclick=()=>openComments(p.id);
-  if(own)card.querySelector('[data-del]').onclick=()=>deletePost(p.id);
-  updateCard(card,p);
-  return card;
-}
-function updateCard(card,p){
-  const liked=p.likes&&p.likes[me.id];
-  const likeCnt=p.likes?Object.keys(p.likes).length:0;
-  const likeBtn=card.querySelector('[data-like]');
-  likeBtn.classList.toggle('liked',!!liked);
-  likeBtn.querySelector('.ico').textContent=liked?'❤️':'🤍';
-  likeBtn.querySelector('.cnt').textContent=likeCnt||'';
-  card.querySelector('[data-cmt] .cnt').textContent=commentCounts[p.id]||'';
-  card.querySelector('[data-name]').textContent=nameOf(p.authorId,p.authorName);
-}
-function toggleLike(id){const r=db.ref(`posts/${id}/likes/${me.id}`);r.get().then(s=>s.exists()?r.remove():r.set(true));}
-function deletePost(id){if(!confirm("Xoá bài viết này?"))return;db.ref('posts/'+id).remove();db.ref('comments/'+id).remove();}
-
-/* ========== COMMENTS ========== */
-let curCmtPost=null, cmtRef=null;
-function bindComments(){
-  $('cmtSend').addEventListener('click',sendComment);
-  $('cmtInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();sendComment();}});
-}
-function openComments(postId){
-  curCmtPost=postId;
-  $('cmtBg').classList.add('open');$('cmtSheet').classList.add('open');
-  $('cmtList').innerHTML='<div class="empty">Đang tải…</div>';
-  if(cmtRef)cmtRef.off();
-  cmtRef=db.ref('comments/'+postId).limitToLast(100);
-  cmtRef.on('value',snap=>{
-    const arr=[];snap.forEach(c=>arr.push(c.val()));
-    $('cmtTitle').firstChild.textContent=`Bình luận (${arr.length}) `;
-    $('cmtList').innerHTML=arr.length?arr.map(c=>`
-      <div class="cmt"><img src="${esc(avatarOf(c.authorId,c.authorAvatar))}" onclick="goProfile('${c.authorId}')">
-      <div><div class="cn">${esc(nameOf(c.authorId,c.authorName))}</div><div class="ct">${esc(c.text)}</div></div></div>`).join(''):'<div class="empty">Chưa có bình luận. Mở màn đi!</div>';
-  });
-}
-function closeComments(){$('cmtBg').classList.remove('open');$('cmtSheet').classList.remove('open');if(cmtRef){cmtRef.off();cmtRef=null;}curCmtPost=null;}
-function sendComment(){
-  const inp=$('cmtInput');const text=inp.value.trim();if(!text||!curCmtPost)return;
-  inp.value="";inp.focus();
-  db.ref('comments/'+curCmtPost).push({authorId:me.id,authorName:me.name,authorAvatar:me.avatar,text,createdAt:Date.now()})
-    .catch(e=>{console.error(e);toast('❌ Lỗi: '+(e.message||e.code),4000);});
-}
-function listenCommentCounts(){
-  db.ref('comments').on('value',snap=>{
-    commentCounts={};snap.forEach(c=>{commentCounts[c.key]=c.numChildren();});
-    document.querySelectorAll('.tik').forEach(card=>{const el=card.querySelector('[data-cmt] .cnt');if(el)el.textContent=commentCounts[card.dataset.pid]||'';});
-  });
-}
-
-/* ========== STORY ========== */
-async function createStory(url,type){await db.ref('stories').push({authorId:me.id,authorName:me.name,authorAvatar:me.avatar,mediaUrl:url,mediaType:type,createdAt:Date.now()});}
-function listenStories(){
-  db.ref('stories').limitToLast(80).on('value',snap=>{
-    const now=Date.now();allStories=[];
-    snap.forEach(c=>{const v=c.val();if(now-v.createdAt>STORY_TTL)db.ref('stories/'+c.key).remove().catch(()=>{});else allStories.push({id:c.key,...v});});
-    renderStories();
-  });
-}
-function renderStories(){
-  const bar=$('storiesBar');
-  const byUser={};for(const s of allStories)(byUser[s.authorId]=byUser[s.authorId]||[]).push(s);
-  let html=`<div class="story-item story-add" onclick="pickMedia('image','story')"><div class="story-ring">＋</div><div class="story-name">Tạo tin</div></div>`;
-  const ids=Object.keys(byUser).sort((a,b)=>a===me.id?-1:b===me.id?1:0);
-  for(const uid of ids){const u=byUser[uid][byUser[uid].length-1];
-    html+=`<div class="story-item" onclick="openStory('${uid}')"><div class="story-ring"><img src="${esc(avatarOf(uid,u.authorAvatar))}"></div><div class="story-name">${uid===me.id?'Tin của bạn':esc(nameOf(uid,u.authorName))}</div></div>`;}
-  bar.innerHTML=html;
-}
-let svList=[],svIdx=0,svTimer=null;
-function openStory(uid){svList=allStories.filter(s=>s.authorId===uid).sort((a,b)=>a.createdAt-b.createdAt);if(!svList.length)return;svIdx=0;$('sv').classList.add('open');showStory();}
-function showStory(){
-  clearTimeout(svTimer);const s=svList[svIdx];
-  $('svTop').innerHTML=`<img src="${esc(s.authorAvatar)}"><div><div class="nm">${esc(s.authorName)}</div><div class="tm">${timeAgo(s.createdAt)}</div></div>`;
-  const dur=s.mediaType==='video'?0:5000;
-  $('svBars').innerHTML=svList.map((_,i)=>`<div class="sv-bar ${i<svIdx?'done':''} ${i===svIdx?'active':''}" style="--dur:${dur}ms"><div class="fill"></div></div>`).join('');
-  if(s.mediaType==='video'){$('svMedia').innerHTML=`<video src="${esc(s.mediaUrl)}" autoplay playsinline></video>`;$('svMedia').querySelector('video').onended=nextStory;}
-  else{$('svMedia').innerHTML=`<img src="${esc(s.mediaUrl)}">`;svTimer=setTimeout(nextStory,dur);}
-}
-function nextStory(){if(svIdx<svList.length-1){svIdx++;showStory();}else closeStory();}
-function prevStory(){if(svIdx>0){svIdx--;showStory();}}
-function closeStory(){clearTimeout(svTimer);$('svMedia').innerHTML="";$('sv').classList.remove('open');}
-
-/* ========== PROFILE ========== */
-let bioEditing=false;
-async function renderProfile(uid){
-  let u={name:'Người dùng',avatar:'',cover:'',bio:''};
-  try{const s=await db.ref('users/'+uid).get();if(s.exists())u={...u,...s.val()};}catch{}
-  if(uid===me.id){u.name=me.name;u.avatar=me.avatar;}
-  const mine=allPosts.filter(p=>p.authorId===uid);
-  const likes=mine.reduce((n,p)=>n+(p.likes?Object.keys(p.likes).length:0),0);
-  $('pAvatar').src=u.avatar||'';$('pName').textContent=u.name;
-  $('pStats').textContent=`📝 ${mine.length} bài · ❤️ ${likes} thích`;
-  $('pCover').style.backgroundImage=u.cover?`url("${u.cover}")`:'';
-  $('pBio').innerHTML=u.bio?esc(u.bio):`<span class="ph">${uid===me.id?'Chưa có giới thiệu — bấm "Sửa hồ sơ".':'Chưa có giới thiệu.'}</span>`;
-  const mineP=uid===me.id;
-  $('pEditBtn').classList.toggle('hidden',!mineP);
-  $('pAvatarBtn').classList.toggle('hidden',!mineP);
-  $('pCoverBtn').classList.toggle('hidden',!mineP);
-  if(mineP){$('bioInput').value=u.bio||"";$('nameInput').value=u.name||"";}else{$('pBioEdit').classList.add('hidden');$('pBio').classList.remove('hidden');bioEditing=false;}
-  $('pGrid').innerHTML=mine.length?mine.map(p=>{
-    const t=p.mediaUrl&&p.mediaType!=='video'?`<img src="${esc(p.mediaUrl)}">`:p.mediaType==='video'?`<img src="${esc(vthumb(p.mediaUrl))}"><div class="g-badge">▶️</div>`:`<div class="g-text">${esc((p.text||'').slice(0,80))}</div>`;
-    return `<div class="g-item" onclick="jumpToPost('${p.id}')">${t}</div>`;
-  }).join(''):'<div class="empty" style="grid-column:1/-1">Chưa có bài viết nào.</div>';
-}
-function jumpToPost(id){location.hash='#/';setTimeout(()=>{const c=document.getElementById('tik-'+id);if(c)c.scrollIntoView({behavior:'smooth',block:'center'});},80);}
-function toggleBioEdit(){bioEditing=!bioEditing;$('pBioEdit').classList.toggle('hidden',!bioEditing);$('pBio').classList.toggle('hidden',bioEditing);}
-async function saveProfile(){
-  const name=$('nameInput').value.trim().slice(0,30);
-  const bio=$('bioInput').value.trim().slice(0,300);
-  if(!name){toast('⚠️ Tên không được để trống.');return;}
-  me.name=name;
-  localStorage.setItem('tobi_me',JSON.stringify(me));
-  await db.ref('users/'+me.id).update({name,bio});
-  bioEditing=false;$('pBioEdit').classList.add('hidden');$('pBio').classList.remove('hidden');
-  renderProfile(me.id);
-  toast('✅ Đã lưu hồ sơ!');
-}
-async function saveAvatar(url){me.avatar=url;localStorage.setItem('tobi_me',JSON.stringify(me));await db.ref('users/'+me.id).update({avatar:url});$('compAvatar').src=url;}
-async function saveCover(url){await db.ref('users/'+me.id).update({cover:url});if(currentProfileId===me.id)renderProfile(me.id);}
-
-/* ========== CHAT ========== */
-function sendChat(){
-  const inp=$('chatInput');const text=inp.value.trim();if(!text)return;
-  inp.value="";inp.focus();
-  db.ref('chat').push({authorId:me.id,authorName:me.name,authorAvatar:me.avatar,text,createdAt:Date.now()}).catch(e=>{console.error(e);toast('❌ Lỗi: '+(e.message||e.code),4000);});
-}
-function sendChatMedia(url,type){db.ref('chat').push({authorId:me.id,authorName:me.name,authorAvatar:me.avatar,text:'',mediaUrl:url,mediaType:type,createdAt:Date.now()}).catch(e=>{console.error(e);toast('❌ Lỗi gửi',4000);});}
-function bindChat(){
-  $('chatSend').addEventListener('click',sendChat);
-  $('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();sendChat();}});
-  $('chatImg').addEventListener('click',()=>pickMedia('image','chat'));
-  $('chatVid').addEventListener('click',()=>pickMedia('video','chat'));
-}
-function listenChat(){
-  const body=$('chatBody');if(body)body.innerHTML="";
-  const ref=db.ref('chat').limitToLast(60);
-  ref.on('child_added',s=>appendChatMsg(s.key,s.val()));
-  ref.on('child_removed',s=>{const el=document.getElementById('m-'+s.key);if(el)el.remove();});
-}
-function appendChatMsg(key,m){
-  const body=$('chatBody');if(!body||!m)return;if(document.getElementById('m-'+key))return;
-  const mine=m.authorId===me.id;
-  const div=document.createElement('div');div.id='m-'+key;div.className='msg'+(mine?' mine':'');
-  let inner='';
-  if(m.mediaUrl)inner+=m.mediaType==='video'?`<video src="${esc(m.mediaUrl)}" controls></video>`:`<img class="cimg" src="${esc(m.mediaUrl)}">`;
-  if(m.text)inner+=esc(m.text);
-  div.innerHTML=`<img class="av" src="${esc(avatarOf(m.authorId,m.authorAvatar))}"><div class="content"><div class="who">${mine?'Bạn':esc(nameOf(m.authorId,m.authorName))}</div><div class="bubble">${inner}</div></div>`;
-  const av=div.querySelector('img.av');if(av)av.onclick=()=>goProfile(m.authorId);
-  const ci=div.querySelector('.cimg');if(ci)ci.onclick=()=>window.open(m.mediaUrl,'_blank');
-  body.appendChild(div);body.scrollTop=body.scrollHeight;
-}
-
-/* ========== USERS CACHE ========== */
-function listenUsers(){
-  db.ref('users').on('value',snap=>{
-    userCache={};snap.forEach(c=>{const v=c.val();userCache[c.key]={name:v.name,avatar:v.avatar};});
-    if(me&&userCache[me.id]){me.avatar=userCache[me.id].avatar||me.avatar;$('compAvatar').src=me.avatar;}
-    document.querySelectorAll('.tik').forEach(card=>{const p=allPosts.find(x=>x.id===card.dataset.pid);if(p)updateCard(card,p);});
-    if(currentView==='profile')renderProfile(currentProfileId);
-    renderStories();
-  });
-}
-
-boot();
+requestAnimationFrame(frame);
 </script>
 </body>
 </html>
